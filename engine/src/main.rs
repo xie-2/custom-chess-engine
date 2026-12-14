@@ -2,6 +2,7 @@
 #![allow(dead_code)]
 
 mod board;
+mod moves;
 
 use board::Position;
 
