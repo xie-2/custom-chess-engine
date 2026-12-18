@@ -86,6 +86,31 @@ pub const WQ: u8 = 0b0010;
 pub const BK: u8 = 0b0100;
 pub const BQ: u8 = 0b1000;
 
+/// A bitboard with only `sq` set.
+pub const fn bit(sq: u8) -> u64 {
+    1u64 << sq
+}
+
+/// Iterate over the set squares of a bitboard, lowest first:
+/// `for sq in Bits(knights) { ... }`.
+pub struct Bits(pub u64);
+
+impl Iterator for Bits {
+    type Item = u8;
+
+    fn next(&mut self) -> Option<u8> {
+        if self.0 == 0 {
+            return None;
+        }
+        let sq = self.0.trailing_zeros() as u8; // index of the lowest set bit
+        self.0 &= self.0 - 1; // clear the lowest set bit
+        Some(sq)
+    }
+}
+
+pub const RANK_1: u64 = 0xFF;
+pub const RANK_8: u64 = 0xFF << 56;
+
 pub const START_FEN: &str = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -194,6 +219,11 @@ impl Position {
                 return Err(FenError::BadBoard(fields[0].to_string()));
             }
         }
+        // Pawns can never stand on the first or last rank; movegen relies on this.
+        let pawns = pos.bb(Color::White, Piece::Pawn) | pos.bb(Color::Black, Piece::Pawn);
+        if pawns & (RANK_1 | RANK_8) != 0 {
+            return Err(FenError::BadBoard(fields[0].to_string()));
+        }
 
         // 2. Side to move.
         pos.side = match fields[1] {
@@ -231,6 +261,11 @@ impl Position {
         }
 
         Ok(pos)
+    }
+
+    /// The bitboard for one kind of piece: `pos.bb(Color::White, Piece::Knight)`.
+    pub fn bb(&self, color: Color, piece: Piece) -> u64 {
+        self.pieces[color as usize][piece as usize]
     }
 
     /// What's on a square, if anything.
@@ -384,5 +419,14 @@ mod tests {
         assert!(Position::from_fen("8/8/8/8/8/8/8/8 x - - 0 1").is_err());
         assert!(Position::from_fen("8/8/8/8/8/8/8/8 w X - 0 1").is_err());
         assert!(Position::from_fen("8/8/8/8/8/8/8/8 w - z9 0 1").is_err());
+        assert!(Position::from_fen("P7/8/8/8/8/8/8/K6k w - - 0 1").is_err()); // pawn on rank 8
+        assert!(Position::from_fen("8/8/8/8/8/8/8/K5pk w - - 0 1").is_err()); // pawn on rank 1
+    }
+
+    #[test]
+    fn bits_iterates_set_squares() {
+        let squares: Vec<u8> = Bits(bit(0) | bit(28) | bit(63)).collect();
+        assert_eq!(squares, vec![0, 28, 63]);
+        assert_eq!(Bits(0).count(), 0);
     }
 }

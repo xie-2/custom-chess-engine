@@ -88,7 +88,7 @@ pub struct Move(u16);        // from (6 bits) | to (6 bits) | flags (4 bits)
 | Day | Build | Rust concepts | Done |
 |---|---|---|---|
 | 1 | `cargo new engine`; `Position` struct; FEN parsing; print board | structs, enums, `match`, `Option`, ownership | ✅ |
-| 2 | `Move` encoding; precomputed knight/king/pawn attack tables; their move gen | bit ops on `u64`, arrays, `const`, iterators | ⬜ |
+| 2 | `Move` encoding; precomputed knight/king/pawn attack tables; their move gen | bit ops on `u64`, arrays, `const`, iterators | ✅ |
 | 3 | Sliding pieces (bishop/rook/queen) with ray loops; `make_move` | borrowing (`&` vs `&mut`), modules | ⬜ |
 | 4 | Legality filter (king not in check), castling, en passant, promotion | `#[test]`, unit tests | ⬜ |
 | 5 | **Perft day:** match all reference numbers below | `cargo test --release`, debugging | ⬜ |
@@ -225,3 +225,4 @@ go run ./cmd/arena -a ../engine/target/release/engine -b ./engine-old
 | Date | Progress | Notes |
 |---|---|---|
 | 2026-12-12 | Day 1 done: `Position`, FEN parse/print, 7 unit tests passing | Lichess bot account `xhz-chess-engine` created and upgraded to BOT |
+| 2026-12-18 | Day 2 done: `Move(u16)` encoding, const-built knight/king/pawn attack tables, pseudo-legal pawn/knight/king moves (incl. promotions, e.p.); 21 tests | Startpos gives 20 moves = perft(1) |
